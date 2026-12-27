@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Falcon lab tower defense</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f7,#18181c);--ink:light-dark(#16161a,#f1f1f3);--soft:light-dark(#ffffff,#222228);--line:light-dark(#e2e2e6,#34343c);--navy:#16161a;--org:#e3262f;--sky:#e3262f;--red:#e3262f;--grn:#2f9e6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1280px;margin:0 auto}
+header{background:var(--bg);color:var(--ink);border-top:6px solid #e3262f}
+h1{font:700 clamp(30px,4.5vw,48px)/1.05 Sora,sans-serif;margin:0 0 8px;letter-spacing:-.01em}
+.lede{max-width:70ch;margin:0 0 18px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:16px;align-items:start}
+.board{background:#16161a;border-radius:18px;padding:10px;box-shadow:0 18px 40px rgba(22,22,26,.25)}
+#cv{display:block;width:100%;height:auto;border-radius:12px;cursor:pointer;touch-action:manipulation}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 4px 2px;align-items:center;color:#fff}
+.bar button{font:600 15px 'IBM Plex Sans',sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;cursor:pointer;background:#e3262f;color:#fff}
+.bar button.alt{background:#2c2c33;color:#fff}
+.bar button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.bar span{margin-inline-start:auto;font-size:14px}
+.side{display:grid;gap:12px}
+.panel{background:var(--soft);color:var(--ink);border-radius:16px;padding:16px;border:1px solid var(--line)}
+.panel h2{font:600 18px Sora,sans-serif;margin:0 0 10px}
+#feed{list-style:none;margin:0;padding:0;display:grid;gap:8px;min-height:240px}
+#feed li{display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:10px;background:light-dark(#f4f4f5,#2a2a31);font-size:14px;line-height:1.35;animation:in .3s ease-out}
+#feed li i{width:10px;height:10px;border-radius:50%;margin-top:4px;background:var(--red)}
+#feed li.ok i{background:var(--grn)}
+#feed li b{display:block;font-weight:600}
+#feed li small{opacity:.7}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+#info h3{font:600 17px Sora,sans-serif;margin:0 0 4px}
+#info p{margin:0 0 6px;font-size:14px}
+#info .tag{display:inline-block;font:600 12px 'IBM Plex Mono',monospace;background:var(--org);color:#fff;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.foot{font-size:13px;opacity:.75;margin-top:12px}
+.tasks{display:grid;gap:18px;margin-top:8px}
+.task{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:22px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:22px;scroll-margin-top:20px}
+.task.hl{outline:3px solid #e3262f}
+.task .num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#16161a;color:#fff;font:600 15px 'IBM Plex Mono',monospace;margin-right:10px}
+.task h3{display:flex;align-items:center;font:600 21px Sora,sans-serif;margin:0 0 10px}
+.task p{margin:0 0 8px}
+.task .stops{display:inline-block;font:600 12px 'IBM Plex Mono',monospace;background:#e3262f;color:#fff;border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.task ul{margin:6px 0 0;padding-inline-start:18px}
+.vis{border-radius:12px;background:#16161a;color:#e9e9ee;padding:16px;font:13px/1.7 'IBM Plex Mono',monospace;min-height:170px;display:grid;align-content:center;gap:4px}
+.vis .ln{white-space:pre-wrap;overflow-wrap:anywhere}
+.vis .ok{color:#6fdc9c}.vis .bad{color:#ff6b72}.vis .dim{color:#8b8b96}
+.vis .hd{font:600 12px 'IBM Plex Sans',sans-serif;color:#8b8b96;margin-bottom:6px}
+.sl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;align-items:center;font:13px 'IBM Plex Sans',sans-serif}
+.sl .tr{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.sl .tr i{height:10px;border-radius:5px;background:#33333b}
+.sl .tr i.on{background:#e3262f}.sl .tr.p i.on{background:#f08a8f}
+.scale{display:grid;grid-template-columns:9em repeat(5,1fr);gap:4px;font:11px 'IBM Plex Sans',sans-serif;color:#8b8b96;text-align:center}
+.toast{background:#2a2a31;border-radius:10px;padding:12px 14px;font:13px/1.5 'IBM Plex Sans',sans-serif}
+.toast b{display:block;margin-bottom:4px}
+.chip{display:inline-block;background:#2a2a31;border-radius:999px;padding:3px 10px;margin:4px 6px 0 0;font-size:12px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:#22222a;border-radius:8px;padding:8px 10px}
+.pill{font:600 12px 'IBM Plex Sans',sans-serif;border-radius:999px;padding:2px 10px}
+.pill.r{background:#e3262f;color:#fff}.pill.g{background:#2f9e6b;color:#fff}.pill.n{background:#3a3a42;color:#fff}
+#info a{color:#e3262f;font-weight:600}
+header .wrap{position:relative}
+.theme{position:absolute;top:0;right:0;font:600 14px 'IBM Plex Sans',sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.theme:focus-visible{outline:3px solid #e3262f;outline-offset:2px}
+.theme i{width:14px;height:14px;border-radius:50%;background:var(--ink);box-shadow:inset -5px -3px 0 var(--soft)}
+header h1{padding-right:150px}
+.scroll{border-radius:12px}
+.hint{display:none;color:#c9c9d1;font-size:13px;padding:8px 4px 0}
+.task .num{background:light-dark(#16161a,#e3262f)}
+@media(max-width:900px){.task{grid-template-columns:1fr}}
+@media(max-width:900px){.play{grid-template-columns:1fr}}
+@media(max-width:700px){
+  header h1{padding-right:0;padding-top:54px}
+  .board{padding:8px;border-radius:14px}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  #cv{width:720px;max-width:none}
+  .hint{display:block}
+  .bar span{margin-inline-start:0;width:100%}
+  .bar button{flex:1}
+  .task{padding:16px;gap:14px}
+  .task h3{font-size:18px}
+  .vis{padding:12px;font-size:12px;min-height:0}
+  .sl{grid-template-columns:6.8em minmax(0,1fr);font-size:12px}
+  .scale{grid-template-columns:6.8em repeat(5,minmax(0,1fr));font-size:9px;gap:2px}
+  #feed{min-height:0}
+}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <button class="theme" id="theme" type="button" aria-pressed="false"><i></i><span>Dark mode</span></button>
+    <h1>Defend the endpoint: my Falcon lab as a tower defense</h1>
+    <p class="lede">Every threat on the cable is something I actually tested in the lab, and every tower is one task. Each tower only stops its own kind of threat, the same way each Falcon feature covers one kind of attack. Click a tower to see what that task did, or scroll down for the full story of each task.</p>
+    <div class="play">
+      <div class="board">
+        <div class="scroll"><canvas id="cv" width="1000" height="560" aria-label="Tower defense map: threats travel a cable to a laptop, towers labeled with lab tasks stop them"></canvas></div>
+        <div class="hint">Swipe the map sideways to see all of it. Tap a tower to read about it.</div>
+        <div class="bar"><button id="pp" type="button">Pause</button><button id="nw" class="alt" type="button">Send next wave</button><span id="score">Blocked 0 · Allowed 0</span></div>
+      </div>
+      <div class="side">
+        <div class="panel" id="info"><span class="tag">Click a tower</span><h3>Lab endpoint</h3><p>A Windows 11 VM with the Falcon sensor installed by my own script (task 1). Everything here is scoped to one lab host group.</p><a href="#tasks" data-n="1">Read what happened, task by task</a></div>
+        <div class="panel"><h2>Detections feed</h2><ul id="feed"></ul></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="tasks">
+  <div class="wrap">
+    <h1 style="font-size:clamp(26px,3vw,34px)">What actually happened, task by task</h1>
+    <p class="lede">Each tower in the game is one of these tasks. Here's what I did in each one and what came out of it. The panels show the real results from my runs, without any company details.</p>
+    <div class="tasks" id="tasklist"></div>
+    <p class="foot">The game replays results from the lab. Two things in the game show what a protection is built to do rather than an attack I ran: the attacker removing the sensor (I tested it with my own uninstall) and the Custom IOA kill (the Word test wasn't run).</p>
+  </div>
+</section>
+
+<script>
+{
+  const cv=document.getElementById('cv'),x=cv.getContext('2d');
+  const DPR=Math.min(devicePixelRatio||1,2);cv.width=1000*DPR;cv.height=560*DPR;x.scale(DPR,DPR);
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const P=[[20,120],[300,120],[300,300],[140,300],[140,460],[560,460],[560,200],[780,200],[780,380],[880,380]];
+  const seg=[];let TOT=0;for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push(d);TOT+=d}
+  const at=s=>{for(let i=0;i<seg.length;i++){if(s<=seg[i]){const k=s/seg[i];return[P[i][0]+(P[i+1][0]-P[i][0])*k,P[i][1]+(P[i+1][1]-P[i][1])*k]}s-=seg[i]}return P[P.length-1]};
+
+  const TW=[
+    {n:1,id:'hs',x:95,y:195,name:'Sensor install script',short:'Install',hit:'none',kind:'hash',
+      task:'Task 1: sensor install',lab:'Before anything can be stopped, the endpoint needs a sensor. My script downloads the N-1 installer, checks its SHA256, installs it silently and confirms the host checked in. Every other tower only works because of this step.'},
+    {n:2,id:'un',x:200,y:60,name:'Uninstall protection',short:'Uninstall lock',hit:'un',kind:'lock',
+      task:'Task 2: uninstall through the API',lab:'An attacker\u2019s first move is often to remove the EDR. With uninstall protection on, the sensor can only be removed with the host\u2019s maintenance token from the API. Even my own Python uninstall was blocked; only the official script with the token worked.'},
+    {n:3,id:'pr',x:380,y:215,name:'Prevention policy',short:'Prevention',hit:'ps',kind:'shield',
+      task:'Task 3: prevention policy',lab:'Best practice policy with ML detection on Aggressive. When I copied powershell.exe to winword.exe, it was quarantined as Masquerading T1036.'},
+    {n:4,id:'dc',x:60,y:380,name:'Device Control',short:'USB gate',hit:'usb',kind:'gate',
+      task:'Task 4: Device Control',lab:'Mass storage on full block with my custom message. One SanDisk stick allowed by vendor ID, product ID and serial.'},
+    {n:5,id:'sc',x:350,y:385,name:'On-demand scan',short:'ML scanner',hit:'ml',kind:'radar',
+      task:'Task 5: scans',lab:'Weekly full scan on Sunday at 02:00. An ML test file in C:\\Temp was detected and quarantined. EICAR was skipped as a text file.'},
+    {n:6,id:'io',x:660,y:120,name:'Custom IOA',short:'IOA turret',hit:'ioa',kind:'turret',
+      task:'Task 6: Custom IOA',lab:'Rule kills cmd.exe when its parent is winword.exe, severity High, assigned to my prevention policy.'},
+    {n:7,id:'ex',x:780,y:255,name:'ML exclusion',short:'Exclusion pass',hit:'none',kind:'arch',
+      task:'Task 7: exclusion',lab:'An ML exclusion for one exact file path. Two copies of the same file: evil.exe was caught, UpdaterClient.exe was skipped.'}
+  ];
+  const END={x:925,y:380};
+  const TYPES={
+    sensor:{label:'Falcon sensor (N-1)',col:'#2f9e6b',msg:['Install script','SHA256 verified, sensor installed'],t:1},
+    usb:{label:'Unknown USB',col:'#3a3a42',msg:['Device Control','USB mass storage blocked'],t:4},
+    ps:{label:'powershell as winword.exe',col:'#3a3a42',msg:['Prevention','Masquerading T1036, quarantined'],t:3},
+    ml:{label:'ai_sample1.exe',col:'#3a3a42',msg:['On-demand scan','ML detection, quarantined'],t:5},
+    ioa:{label:'winword.exe → cmd.exe',col:'#3a3a42',msg:['Custom IOA','cmd.exe killed, High'],t:6},
+    un:{label:'Attacker: remove the sensor',col:'#3a3a42',msg:['Uninstall protection','No maintenance token, uninstall blocked'],t:2},
+    evil:{label:'evil.exe',col:'#3a3a42',msg:['On-demand scan','Same file, not excluded: quarantined'],t:5},
+    good:{label:'UpdaterClient.exe',col:'#2f9e6b',msg:['ML exclusion','Exact path match, allowed'],t:7}
+  };
+  const target=t=>t==='evil'?'ml':t;
+  const RANGE=150;
+
+  let foes=[],beams=[],parts=[],blocked=0,allowed=0,paused=false,sel=null,waveN=0;
+  const feed=document.getElementById('feed'),score=document.getElementById('score');
+  const log=(type,ok)=>{const m=TYPES[type].msg;const li=document.createElement('li');if(ok)li.className='ok';
+    li.innerHTML=`<i></i><span><b></b><small></small></span>`;li.querySelector('b').textContent=m[0]+': '+m[1];li.querySelector('small').textContent='Task '+TYPES[type].t+' · '+TYPES[type].label;
+    feed.prepend(li);while(feed.children.length>6)feed.lastChild.remove()};
+  const waves=[['usb','ps','un','ml','good'],['ioa','evil','un','usb','good','ps'],['un','ml','ioa','usb','good','evil']];
+  const FR={good:'ex',sensor:'hs'};let sensorOn=false;
+  const sendWave=()=>{const w=(waveN===0?['sensor']:[]).concat(waves[waveN%waves.length]);waveN++;w.forEach((t,i)=>setTimeout(()=>foes.push({t,s:0,hp:FR[t]?1e9:2,cd:0}),i*1100))};
+
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
+  const drawTower=(tw,now)=>{
+    const {x:a,y:b,kind}=tw,on=sel===tw,flash=tw.flash>0;
+    x.save();x.translate(a,b);
+    x.fillStyle='rgba(22,22,26,.14)';x.beginPath();x.ellipse(0,30,36,10,0,0,7);x.fill();
+    if(on){x.strokeStyle='rgba(227,38,47,.5)';x.setLineDash([6,6]);x.beginPath();x.arc(0,8,RANGE,0,7);x.stroke();x.setLineDash([])}
+    x.fillStyle='#fff';x.strokeStyle='#16161a';x.lineWidth=3;
+    if(kind==='lock'){rr(-22,-6,44,36,8);x.fill();x.stroke();x.beginPath();x.arc(0,-6,14,Math.PI,0);x.stroke();x.fillStyle=flash?'#e3262f':'#16161a';x.beginPath();x.arc(0,10,5,0,7);x.fill()}
+    else if(kind==='shield'){x.beginPath();x.moveTo(0,-24);x.lineTo(24,-14);x.quadraticCurveTo(22,18,0,30);x.quadraticCurveTo(-22,18,-24,-14);x.closePath();x.fill();x.stroke();x.fillStyle=flash?'#e3262f':'#9a9aa3';x.beginPath();x.moveTo(0,-14);x.lineTo(14,-8);x.quadraticCurveTo(12,12,0,20);x.closePath();x.fill()}
+    else if(kind==='gate'){rr(-28,-20,12,50,4);x.fill();x.stroke();rr(16,-20,12,50,4);x.fill();x.stroke();x.fillStyle=flash?'#e3262f':'#16161a';rr(-16,-8,32,10,3);x.fill();x.fillStyle='#fff';x.fillRect(-6,-6,12,6)}
+    else if(kind==='radar'){rr(-14,6,28,24,6);x.fill();x.stroke();x.save();x.rotate(Math.sin(now/600)*.6);x.beginPath();x.ellipse(0,-4,22,12,0,Math.PI,0);x.fill();x.stroke();x.restore();x.fillStyle=flash?'#e3262f':'#16161a';x.beginPath();x.arc(0,-8,4,0,7);x.fill()}
+    else if(kind==='turret'){x.beginPath();x.arc(0,10,20,0,7);x.fill();x.stroke();x.save();x.rotate(tw.ang||0);rr(0,4,30,10,4);x.fillStyle=flash?'#e3262f':'#16161a';x.fill();x.restore()}
+    else if(kind==='hash'){rr(-20,-22,40,50,6);x.fill();x.stroke();x.fillStyle=flash?'#e3262f':'#16161a';x.font='600 20px "IBM Plex Mono"';x.textAlign='center';x.fillText('#',0,6);x.fillRect(-12,14,24,3)}
+    else if(kind==='arch'){x.strokeStyle='#2f9e6b';x.lineWidth=8;x.beginPath();x.arc(0,30,40,Math.PI,0);x.stroke();x.fillStyle='#2f9e6b';rr(-10,-24,20,14,4);x.fill();x.fillStyle='#fff';x.font='700 11px "IBM Plex Sans"';x.textAlign='center';x.fillText('✓',0,-13)}
+    x.fillStyle='#16161a';x.beginPath();x.arc(-26,-26,12,0,7);x.fill();x.fillStyle='#fff';x.font='600 13px "IBM Plex Mono"';x.textAlign='center';x.textBaseline='middle';x.fillText(tw.n,-26,-25.5);
+    x.textBaseline='alphabetic';x.font='600 13px "IBM Plex Sans"';const w=x.measureText(tw.short).width+16;x.fillStyle=on?'#e3262f':'#16161a';rr(-w/2,40,w,22,11);x.fill();x.fillStyle='#fff';x.fillText(tw.short,0,55);
+    x.restore()};
+
+  const drawMap=now=>{
+    x.fillStyle='#efeff1';x.fillRect(0,0,1000,560);
+    x.fillStyle='#e6e6e9';for(let i=0;i<20;i++)for(let j=0;j<11;j++)if((i+j)%2)x.fillRect(i*50,j*52,50,52);
+    x.lineCap='round';x.lineJoin='round';
+    x.strokeStyle='#16161a';x.lineWidth=34;x.beginPath();x.moveTo(...P[0]);for(const p of P)x.lineTo(...p);x.stroke();
+    x.strokeStyle='#2c2c33';x.lineWidth=24;x.stroke();
+    x.strokeStyle='rgba(227,38,47,.75)';x.lineWidth=3;x.setLineDash([14,18]);x.lineDashOffset=-(now/40)%32;x.stroke();x.setLineDash([]);
+    x.fillStyle='#16161a';x.font='600 13px "IBM Plex Sans"';x.textAlign='left';x.fillText('Internet, USB port, user activity',20,92);
+    const {x:a,y:b}=END;
+    x.fillStyle='rgba(227,38,47,.10)';x.beginPath();x.arc(a,b-6,62,0,7);x.fill();
+    x.strokeStyle='#e3262f';x.lineWidth=3;x.beginPath();x.arc(a,b-6,62,0,7);x.stroke();
+    x.fillStyle='#16161a';rr(a-38,b-44,76,50,6);x.fill();x.fillStyle='#e3262f';rr(a-32,b-38,64,38,3);x.fill();
+    x.fillStyle='#dfe8f0';rr(a-48,b+6,96,10,4);x.fill();
+    x.fillStyle='#fff';x.font='600 11px "IBM Plex Mono"';x.textAlign='center';x.fillText('FALCON',a,b-22);x.fillText('SENSOR',a,b-9);x.fillStyle='#16161a';
+    x.font='600 13px "IBM Plex Sans"';x.fillText(sensorOn?'Lab endpoint, sensor online':'Lab endpoint, no sensor yet',a,b+86)};
+
+  const drawFoe=f=>{const [a,b]=at(f.s),T=TYPES[f.t];f.px=a;f.py=b;
+    x.save();x.translate(a,b);const sc=f.dying?1+f.dying*2:1;x.globalAlpha=f.dying?1-f.dying:1;x.scale(sc,sc);
+    x.fillStyle=T.col;
+    if(f.t==='usb'){rr(-14,-8,24,16,4);x.fill();x.fillStyle='#c7cfd6';x.fillRect(10,-5,8,10)}
+    else if(f.t==='un'){x.beginPath();x.arc(0,0,11,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.moveTo(-5,-5);x.lineTo(5,5);x.moveTo(5,-5);x.lineTo(-5,5);x.stroke()}
+    else if(f.t==='ioa'){rr(-12,-10,24,20,4);x.fill();x.fillStyle='#fff';x.font='600 10px "IBM Plex Mono"';x.textAlign='center';x.fillText('>_',0,4)}
+    else if(f.t==='sensor'){rr(-12,-12,24,24,4);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(0,-6);x.lineTo(0,5);x.moveTo(-5,1);x.lineTo(0,6);x.lineTo(5,1);x.stroke()}
+    else{rr(-10,-13,20,26,3);x.fill();x.fillStyle='#fff';x.fillRect(-5,-6,10,2);x.fillRect(-5,-1,10,2);x.fillRect(-5,4,7,2)}
+    x.restore();
+    if(!f.dying){x.font='600 12px "IBM Plex Sans"';x.textAlign='center';const w=x.measureText(T.label).width+12;x.fillStyle='rgba(255,255,255,.92)';rr(a-w/2,b-38,w,20,10);x.fill();x.fillStyle=T.col==='#2f9e6b'?'#1d7a52':'#16161a';x.fillText(T.label,a,b-24)}};
+
+  let last=performance.now();
+  const frame=now=>{
+    const dt=Math.min((now-last)/1000,.05);last=now;
+    if(!paused){
+      for(const f of foes){if(f.dying){f.dying+=dt*2.5;continue}
+        f.s+=dt*(FR[f.t]?78:62);
+        const [a,b]=at(f.s);
+        if(FR[f.t]){const ex=TW.find(t=>t.id===FR[f.t]);if(!f.passed&&Math.hypot(a-ex.x,b-(f.t==='good'?ex.y+30:ex.y))<(f.t==='good'?50:90)){f.passed=1;ex.flash=.4;log(f.t,true)}}
+        else for(const tw of TW){if(tw.hit!==target(f.t))continue;const d=Math.hypot(a-tw.x,b-tw.y);
+          if(d<RANGE){tw.ang=Math.atan2(b-tw.y-10,a-tw.x);if((f.cd-=dt)<=0){f.cd=.5;f.hp--;tw.flash=.25;beams.push({ax:tw.x,ay:tw.y,f,life:.18});if(f.hp<=0){f.dying=.001;blocked++;log(f.t,false);for(let k=0;k<10;k++)parts.push({x:a,y:b,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,l:.6})}}}}
+        if(f.s>=TOT&&FR[f.t]&&!f.done){f.done=1;allowed++;if(f.t==='sensor')sensorOn=true}
+      }
+      foes=foes.filter(f=>(!f.dying||f.dying<1)&&f.s<TOT);
+      for(const b of beams)b.life-=dt;beams=beams.filter(b=>b.life>0);
+      for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);
+      for(const tw of TW)tw.flash=Math.max(0,(tw.flash||0)-dt);
+      score.textContent=`Blocked ${blocked} · Allowed ${allowed}`;
+    }
+    drawMap(now);
+    for(const tw of TW)drawTower(tw,now);
+    for(const b of beams){x.strokeStyle='#e3262f';x.lineWidth=4;x.beginPath();x.moveTo(b.ax,b.ay-4);x.lineTo(b.f.px||b.ax,b.f.py||b.ay);x.stroke()}
+    for(const f of foes)drawFoe(f);
+    for(const p of parts){x.globalAlpha=Math.max(0,p.l/.6);x.fillStyle='#e3262f';x.fillRect(p.x-3,p.y-3,6,6)}x.globalAlpha=1;
+    if(!still)requestAnimationFrame(frame)};
+
+  const info=document.getElementById('info');
+  const pick=tw=>{sel=tw;info.innerHTML='<span class="tag"></span><h3></h3><p></p><a href="#tasks" data-n="'+tw.n+'">Read what happened in task '+tw.n+'</a>';info.querySelector('.tag').textContent=tw.task;info.querySelector('h3').textContent=tw.name;info.querySelector('p').textContent=tw.lab};
+  cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*1000/r.width,my=(e.clientY-r.top)*560/r.height;
+    let best=null,bd=60;for(const tw of TW){const d=Math.hypot(mx-tw.x,my-tw.y);if(d<bd){bd=d;best=tw}}if(best)pick(best)});
+  const TASKS=[
+    {n:1,id:'en',title:'Sensor install with a script',stops:'Puts the sensor on the endpoint',img:'1-install.webp',alt:'Script output after a successful install',
+      did:'In this task, I wrote a Python script with falconpy that downloads the N-1 Windows installer, checks its SHA256, and installs it silently with the CID.',
+      res:['The script refuses to run an installer whose hash doesn\u2019t match','The sensor installed and the host checked in to the console','Secrets come from environment variables, not the command line']},
+    {n:2,id:'un',title:'Uninstall through the API',stops:'Stops: uninstall without a token',img:'2-uninstall.webp',alt:'Official uninstall script output, AID blurred',
+      did:'I turned on uninstall protection with my own sensor update policy, then had to remove the sensor using the API and the maintenance token.',
+      res:['My Python uninstall got blocked by Falcon twice','CrowdStrike\u2019s official PowerShell script worked and hid the host','A valid token isn\u2019t enough if the process tree looks wrong']},
+    {n:3,id:'pr',title:'Prevention policy',stops:'Stops: renamed system tools',img:'3-prevention.webp',alt:'Machine learning sliders',
+      did:'I built a best practice prevention policy: tamper protection, extra visibility, quarantine, execution blocking, exploit mitigation, ransomware and remediation.',
+      res:['ML detection on Aggressive, prevention on Moderate, so I see everything but only block what\u2019s sure','When I copied powershell.exe as winword.exe, it got quarantined as Masquerading T1036']},
+    {n:4,id:'dc',title:'Device Control',stops:'Stops: unknown USB storage',img:'4-usb-block.webp',alt:'The block message on the lab VM',
+      did:'I blocked USB storage, phones, cameras, printers and wireless, and allowed only one SanDisk stick by vendor ID, product ID and serial.',
+      res:['The stick got blocked and my custom message showed up','After the exception, the same stick opened and I wrote a test file to it']},
+    {n:5,id:'sc',title:'On-demand and scheduled scans',stops:'Stops: malicious files on disk',img:'5-scan-detection.webp',alt:'Scan detection, test file quarantined',
+      did:'I turned on on-demand scanning, set a weekly full scan for Sunday at 02:00 on low CPU, and ran a scan right away.',
+      res:['The first full scan checked 30,825 executables with no detections','EICAR was skipped, since it\u2019s a text file and the scan only checks executables','A harmless ML test file got caught and quarantined']},
+    {n:6,id:'io',title:'Custom IOA: Word starting cmd',stops:'Stops: winword.exe \u2192 cmd.exe',img:'6-ioa-rule.webp',alt:'The rule group and the rule',
+      did:'I wrote a Process Creation rule that kills cmd.exe when its parent is winword.exe, with severity High, and assigned it to my prevention policy.',
+      res:['Both regex patterns passed the console\u2019s tester, including the uppercase Word path','I couldn\u2019t run the live test without a licensed Word']},
+    {n:7,id:'ex',title:'Exclusion for one file',stops:'Lets through: UpdaterClient.exe only',img:'7-exclusion-after.webp',alt:'After: evil.exe caught, UpdaterClient.exe skipped',
+      did:'I made a Machine Learning exclusion for the exact path of one vendor updater, scoped to my lab host group. Not Sensor Visibility, which would make Falcon blind to the file.',
+      res:['Two copies of the same file in that folder: evil.exe got caught, UpdaterClient.exe got skipped','Any user can write to C:\\Windows\\Temp, so in production I\u2019d ask the vendor to use Program Files']}
+  ];
+  const L=(c,t)=>`<div class="ln ${c}">${t}</div>`;
+  const SL=(name,d,p)=>`<div class="sl"><span>${name}</span><div><div class="tr">${[0,1,2,3,4].map(i=>`<i class="${i<d?'on':''}"></i>`).join('')}</div><div class="tr p" style="margin-top:4px">${[0,1,2,3,4].map(i=>`<i class="${i<p?'on':''}"></i>`).join('')}</div></div></div>`;
+  const VIS={
+    1:`<div class="hd">my install script, real run</div>${L('dim','CID loaded (value hidden)')}${L('','Selected Windows sensor 8.13 (N-1)')}${L('ok','Downloaded and verified SHA256')}${L('','Running silent install')}${L('ok','Installer exit code 0')}${L('ok','CSFalconService: RUNNING')}${L('ok','SUCCESS')}`,
+    2:`<div class="hd">falcon_windows_uninstall.ps1, my run</div>${L('','Invoke-FalconAuth http_status=201')}${L('','GetToken http_status=200 (token never printed)')}${L('ok','Falcon Sensor was successfully uninstalled')}${L('ok','Action hide_host executed successfully')}${L('bad','my Python version: blocked twice')}`,
+    3:`<div class="hd">Machine learning, detection (top) and prevention (bottom)</div><div class="scale"><span></span><span>Off</span><span>Cautious</span><span>Moderate</span><span>Aggressive</span><span>Extra</span></div>${SL('Cloud anti-malware',4,3)}${SL('Sensor anti-malware',4,3)}${SL('Adware & PUP',3,3)}`,
+    4:`<div class="toast"><b>CrowdStrike Falcon Sensor</b>This USB device is blocked by company security policy. If you need it for work, please contact the IT helpdesk.</div><div><span class="chip">Mass storage: full block</span><span class="chip">Allowed: SanDisk Cruzer Blade</span><span class="chip">VID 1921</span><span class="chip">PID 21863</span><span class="chip">by serial</span></div>`,
+    5:`<div class="hd">Scan of C:\\Temp</div><div class="row2"><span>ai_sample1.exe</span><span class="pill r">Quarantined</span></div><div class="row2"><span>eicar.txt</span><span class="pill n">Unsupported, skipped</span></div><div class="hd" style="margin-top:8px">Weekly full scan: Sunday 02:00, low CPU</div>`,
+    6:`<div class="hd">LAB-IOA-OfficeChildProcess, process creation rule</div>${L('','ParentImageFilename  .*\\\\winword\\.exe')}${L('','ImageFilename        .*\\\\cmd\\.exe')}${L('bad','Action    Block Execution (kill)')}${L('bad','Severity  High')}${L('dim','tested: matches C:\\...\\Office16\\WINWORD.EXE')}`,
+    7:`<div class="hd">Same file, same hash, in the excluded folder</div><div class="row2"><span>evil.exe</span><span class="pill r">Quarantined</span></div><div class="row2"><span>UpdaterClient.exe</span><span class="pill g">Excluded, skipped</span></div><div class="ln dim" style="margin-top:6px">Windows\\Temp\\Vendor\\UpdaterClient\\UpdaterClient.exe</div>`
+  };
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  document.getElementById('tasklist').innerHTML=TASKS.map(t=>`<article class="task" id="task-${t.n}">
+    <div><h3><span class="num">${t.n}</span>${esc(t.title)}</h3><span class="stops">${esc(t.stops)}</span><p>${esc(t.did)}</p><ul>${t.res.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>
+    <div class="vis" role="img" aria-label="${esc(t.alt)}">${VIS[t.n]}</div></article>`).join('');
+  const jump=n=>{const el=document.getElementById('task-'+n);if(!el)return;for(const a of document.querySelectorAll('.task.hl'))a.classList.remove('hl');el.classList.add('hl');el.scrollIntoView({behavior:still?'auto':'smooth',block:'start'})};
+  info.addEventListener('click',e=>{const a=e.target.closest('a[data-n]');if(a){e.preventDefault();jump(a.dataset.n)}});
+  document.getElementById('pp').addEventListener('click',e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause'});
+  document.getElementById('nw').addEventListener('click',sendWave);
+  sendWave();setInterval(()=>{if(!paused&&foes.length<4)sendWave()},6500);
+  if(still){drawMap(0);for(const tw of TW)drawTower(tw,0)}else requestAnimationFrame(frame);
+}
+</script>
+<script>
+{
+  const b=document.getElementById('theme'),root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+  const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+  const sync=()=>{const d=isDark();b.querySelector('span').textContent=d?'Light mode':'Dark mode';b.setAttribute('aria-pressed',String(d))};
+  b.addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}sync()});
+  mq.addEventListener('change',sync);sync();
+}
+</script>
+</body>
+
+</html>

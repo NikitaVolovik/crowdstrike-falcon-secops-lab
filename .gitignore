@@ -1,0 +1,7 @@
+# never commit secrets or installers
+.env
+*.env
+*.exe
+*.msi
+__pycache__/
+*.pyc
